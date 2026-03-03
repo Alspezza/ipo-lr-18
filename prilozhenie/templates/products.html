@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head><title>Каталог</title></head>
+<body>
+    <h1>Каталог фотоаппаратов</h1>
+    <div style="display: flex; gap: 20px;">
+        {% for item in products %}
+            <div style="border: 1px solid #ccc; padding: 10px;">
+                <h3>{{ item.name }}</h3>
+                <p>Цена: {{ item.price }} руб.</p>
+                <a href="{% url 'prilozhenie:product_detail' item.pk %}">Подробнее</a>
+                <br><br>
+                <form action="{% url 'prilozhenie:cart_add' item.id %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">В корзину</button>
+                </form>
+            </div>
+        {% empty %}
+            <p>Товаров пока нет.</p>
+        {% endfor %}
+    </div>
+    <hr>
+    <a href="{% url 'prilozhenie:cart_view' %}">Перейти в корзину</a>
+</body>
+</html>

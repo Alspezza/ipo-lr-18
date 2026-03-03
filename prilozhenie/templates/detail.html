@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head><title>{{ product.name }}</title></head>
+<body>
+    <h1>{{ product.name }}</h1>
+    {% if product.photo %}
+        <img src="{{ product.photo.url }}" width="300">
+    {% endif %}
+    <p><strong>Описание:</strong> {{ product.descrip }}</p>
+    <p><strong>Производитель:</strong> {{ product.maker.name }} ({{ product.maker.country }})</p>
+    <p><strong>Цена:</strong> {{ product.price }} руб.</p>
+    <p><strong>В наличии:</strong> {{ product.amount }} шт.</p>
+
+    <form action="{% url 'prilozhenie:cart_add' product.id %}" method="post">
+        {% csrf_token %}
+        <button type="submit">Добавить в корзину</button>
+    </form>
+    <br>
+    <a href="{% url 'prilozhenie:product_list' %}">Назад в каталог</a>
+</body>
+</html>

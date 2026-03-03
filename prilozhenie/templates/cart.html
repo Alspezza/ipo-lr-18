@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head><title>Моя корзина</title></head>
+<body>
+    <h1>Ваша корзина</h1>
+    <table border="1" cellpadding="10">
+        <tr>
+            <th>Товар</th>
+            <th>Количество</th>
+            <th>Цена за ед.</th>
+            <th>Итого</th>
+            <th>Действия</th>
+        </tr>
+        {% for item in bucket.items.all %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td>
+                <form action="{% url 'prilozhenie:cart_update' item.id %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="number" name="amount" value="{{ item.amount }}" min="1" style="width: 50px;">
+                    <button type="submit">Обновить</button>
+                </form>
+            </td>
+            <td>{{ item.product.price }}</td>
+            <td>{{ item.cost_elem }}</td>
+            <td>
+                <a href="{% url 'prilozhenie:cart_remove' item.id %}" style="color: red;">Удалить</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">Корзина пуста</td></tr>
+        {% endfor %}
+    </table>
+
+    <h3>Общая стоимость: {{ bucket.cost_value }} руб.</h3>
+    <a href="{% url 'prilozhenie:product_list' %}">Продолжить покупки</a>
+</body>
+</html>
