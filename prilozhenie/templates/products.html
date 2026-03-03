@@ -1,25 +1,129 @@
+<h2>Вход в систему</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Войти</button>
+</form>
+<p>Нет аккаунта? Обратитесь к администратору.</p>
+Используйте код с осторожностью.
+
+4. Добавьте кнопки "Войти/Выйти" в шапку (в product_list.html)
+Чтобы вам было удобно тестировать, добавьте этот блок в начало вашего шаблона со списком товаров:
+html
+<nav>
+    {% if user.is_authenticated %}
+        <span>Привет, {{ user.username }}!</span>
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit">Выйти</button>
+        </form>
+        <a href="{% url 'prilozhenie:cart_view' %}">Моя корзина</a>
+    {% else %}
+        <a href="{% url 'login' %}">Войти</a>
+    {% endif %}
+</nav>
+<hr>
+Используйте код с осторожностью.
+
+Как это проверить:
+Зайдите на /catalog/.
+Нажмите «Добавить в корзину».
+Поскольку стоит @login_required, Django сам перекинет вас на /accounts/login/.
+Введите логин и пароль вашего суперпользователя (которого создавали в начале через createsuperuser).
+Вас вернет в корзину, и товар там появится.
+Хотите, чтобы я проверил ваш итоговый код views.py на соответствие всем пунктам CRUD из Задания 5?
+
+
+
+product_list.html напиши полностью измененный шаблон
+Вот полный код для templates/shop/product_list.html, который объединяет Задание 2 (фильтры и поиск), Задание 3 (структура списка) и Задание 4 (статус авторизации).
+html
 <!DOCTYPE html>
-<html>
-<head><title>Каталог</title></head>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Каталог товаров</title>
+    <style>
+        .product-card { border: 1px solid #ddd; padding: 15px; margin: 10px; width: 250px; display: inline-block; vertical-align: top; }
+        .filters { background: #f4f4f4; padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+        nav { background: #333; color: white; padding: 10px; margin-bottom: 20px; }
+        nav a { color: white; margin-right: 15px; text-decoration: none; }
+    </style>
+</head>
 <body>
-    <h1>Каталог фотоаппаратов</h1>
-    <div style="display: flex; gap: 20px;">
-        {% for item in products %}
-            <div style="border: 1px solid #ccc; padding: 10px;">
-                <h3>{{ item.name }}</h3>
-                <p>Цена: {{ item.price }} руб.</p>
-                <a href="{% url 'prilozhenie:product_detail' item.pk %}">Подробнее</a>
+
+
+    <nav>
+        <a href="{% url 'prilozhenie:product_list' %}">Главная</a>
+        {% if user.is_authenticated %}
+            <span>Вы вошли как: <strong>{{ user.username }}</strong></span> | 
+            <a href="{% url 'prilozhenie:cart_view' %}">🛒 Моя корзина</a> |
+            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit">Выйти</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">Войти в аккаунт</a>
+        {% endif %}
+    </nav>
+
+    <h1>Каталог</h1>
+
+  
+    <div class="filters">
+        <form method="get" action="{% url 'prilozhenie:product_list' %}">
+            <input type="text" name="q" placeholder="Поиск по названию..." value="{{ request.GET.q }}">
+            
+            <select name="category">
+                <option value="">Все категории</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"i" %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="maker">
+                <option value="">Все производители</option>
+                {% for maker in makers %}
+                    <option value="{{ maker.id }}" {% if request.GET.maker == maker.id|stringformat:"i" %}selected{% endif %}>
+                        {{ maker.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Применить фильтры</button>
+            <a href="{% url 'prilozhenie:product_list' %}">Сбросить</a>
+        </form>
+    </div>
+
+    
+    <div class="product-list">
+        {% for product in products %}
+            <div class="product-card">
+                {% if product.photo %}
+                    <img src="{{ product.photo.url }}" alt="{{ product.name }}" style="max-width: 100%; height: 150px; object-fit: cover;">
+                {% endif %}
+                <h3>{{ product.name }}</h3>
+                <p><strong>Категория:</strong> {{ product.category.name }}</p>
+                <p><strong>Цена:</strong> {{ product.price }} руб.</p>
+                <p><em>Остаток: {{ product.amount }} шт.</em></p>
+                
+                <a href="{% url 'prilozhenie:product_detail' product.pk %}">Подробнее</a>
                 <br><br>
-                <form action="{% url 'prilozhenie:cart_add' item.id %}" method="post">
+                
+                
+                <form action="{% url 'prilozhenie:add_to_cart' product.id %}" method="post">
                     {% csrf_token %}
-                    <button type="submit">В корзину</button>
+                    <button type="submit" style="background: #28a745; color: white; border: none; padding: 8px; cursor: pointer;">
+                        Добавить в корзину
+                    </button>
                 </form>
             </div>
         {% empty %}
-            <p>Товаров пока нет.</p>
+            <p>Товары не найдены. Попробуйте изменить параметры поиска.</p>
         {% endfor %}
     </div>
-    <hr>
-    <a href="{% url 'prilozhenie:cart_view' %}">Перейти в корзину</a>
+
 </body>
 </html>
