@@ -13,7 +13,7 @@
         </form>
         <a href="{% url 'prilozhenie:cart_view' %}">Моя корзина</a>
     {% else %}
-        <a href="{% url 'login' %}">Войти</a>
+        <a href="{% url 'product_login' %}">Войти</a>
     {% endif %}
 </nav>
 <hr>
@@ -42,7 +42,7 @@
                 <button type="submit">Выйти</button>
             </form>
         {% else %}
-            <a href="{% url 'login' %}">Войти в аккаунт</a>
+            <a href="{% url 'product_login' %}">Войти в аккаунт</a>
         {% endif %}
     </nav>
 
