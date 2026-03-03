@@ -24,5 +24,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('django.contrib.auth.urls')),
     path('', lambda request: redirect('prilozhenie:product_list', permanent=True)), 
-     path('', include('prilozhenie.urls')),
+    path('login/', views.product_login, name='product_login'), 
+    path('', include('prilozhenie.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
