@@ -4,6 +4,7 @@ from . import views
 app_name = 'prilozhenie'
 
 urlpatterns = [
+    path('login/', views.product_login, name='product_login'),
     path('catalog/', views.product_list, name='product_list'),
     path('catalog/<int:pk>/', views.product_detail, name='product_detail'),
 

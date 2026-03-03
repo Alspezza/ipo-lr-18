@@ -1,7 +1,34 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Product, Bucket, BucketElem
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth import authenticate, login
 from django.http import HttpResponse
+from django.contrib import messages
+
+def product_login(request):
+    if request.user.is_authenticated:
+        return redirect('products.html') 
+    
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        
+        user = authenticate(request, username=username, password=password)
+        
+        if user is not None:
+            login(request, user)
+            messages.success(request, f'Добро пожаловать, {username}!')
+            next_page = request.GET.get('next', 'home')
+            return redirect(next_page)
+        else:
+            messages.error(request, 'Неверное имя пользователя или пароль')
+            return render(request, 'product_login.html')
+    
+    return render(request, 'product_login.html')
+
+
+
+
 
 
 def product_list(request):
