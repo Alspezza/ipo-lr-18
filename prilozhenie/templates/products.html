@@ -1,22 +1,4 @@
-<h2>Вход в систему</h2>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-</form>
-<p>Нет аккаунта? Обратитесь к администратору.</p>
-<nav>
-    {% if user.is_authenticated %}
-        <span>Привет, {{ user.username }}!</span>
-        <form action="{% url 'logout' %}" method="post" style="display:inline;">
-            {% csrf_token %}
-            <button type="submit">Выйти</button>
-        </form>
-        <a href="{% url 'prilozhenie:cart_view' %}">Моя корзина</a>
-    {% else %}
-        <a href="{% url 'product_login' %}">Войти</a>
-    {% endif %}
-</nav>
-<hr>
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -37,7 +19,7 @@
         {% if user.is_authenticated %}
             <span>Вы вошли как: <strong>{{ user.username }}</strong></span> | 
             <a href="{% url 'prilozhenie:cart_view' %}">🛒 Моя корзина</a> |
-            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+            <form action="{% url 'user_logout' %}" method="post" style="display:inline;">
                 {% csrf_token %}
                 <button type="submit">Выйти</button>
             </form>
@@ -92,7 +74,7 @@
                 <br><br>
                 
                 
-                <form action="{% url 'prilozhenie:add_to_cart' product.id %}" method="post">
+                <form action="{% url 'prilozhenie:cart_add' product.id %}" method="post">
                     {% csrf_token %}
                     <button type="submit" style="background: #28a745; color: white; border: none; padding: 8px; cursor: pointer;">
                         Добавить в корзину

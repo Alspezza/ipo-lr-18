@@ -22,10 +22,12 @@ from django.shortcuts import redirect
 from prilozhenie import views
 
 urlpatterns = [
+    path('catalog/', views.product_list, name='product_list'),
     path('admin/', admin.site.urls),
     path('accounts/', include('django.contrib.auth.urls')),
     path('', lambda request: redirect('prilozhenie:product_list', permanent=True)), 
     path('login/', views.product_login, name='product_login'), 
+    path('logout/', views.user_logout, name='user_logout'),
     path('register/', views.register, name='register'),
     path('', include('prilozhenie.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
