@@ -31,32 +31,7 @@
     <h1>Каталог</h1>
 
   
-    <div class="filters">
-        <form method="get" action="{% url 'prilozhenie:product_list' %}">
-            <input type="text" name="q" placeholder="Поиск по названию..." value="{{ request.GET.q }}">
-            
-            <select name="category">
-                <option value="">Все категории</option>
-                {% for cat in categories %}
-                    <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"i" %}selected{% endif %}>
-                        {{ cat.name }}
-                    </option>
-                {% endfor %}
-            </select>
-
-            <select name="maker">
-                <option value="">Все производители</option>
-                {% for maker in makers %}
-                    <option value="{{ maker.id }}" {% if request.GET.maker == maker.id|stringformat:"i" %}selected{% endif %}>
-                        {{ maker.name }}
-                    </option>
-                {% endfor %}
-            </select>
-
-            <button type="submit">Применить фильтры</button>
-            <a href="{% url 'prilozhenie:product_list' %}">Сбросить</a>
-        </form>
-    </div>
+   
 
     
     <div class="product-list">
